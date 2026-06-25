@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Histoire – Dates Clés</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0f0f13;
+    --surface: #18181f;
+    --border: #2a2a35;
+    --accent: #f0c040;
+    --accent2: #5b8af0;
+    --danger: #e05555;
+    --success: #4ecb7f;
+    --text: #e8e8f0;
+    --muted: #7a7a90;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+    width: 100%;
+    max-width: 640px;
+    padding-top: 8px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 6vw, 42px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: #fff;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 8px;
+  }
+
+  /* Gear button */
+  .gear-btn {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 50;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 20px;
+    cursor: pointer;
+    transition: transform 0.25s, border-color 0.15s, background 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .gear-btn:hover {
+    border-color: var(--accent);
+    background: #20202a;
+    transform: rotate(45deg);
+  }
+
+  /* Settings screen (overlay page) */
+  #settings-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 100;
+    padding: 24px 16px 48px;
+    overflow-y: auto;
+    flex-direction: column;
+    align-items: center;
+  }
+  #settings-screen.open { display: flex; }
+
+  .settings-head {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .back-btn {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 16px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent2); background: var(--surface); }
+  .settings-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .settings-list {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .setting-info { flex: 1; }
+  .setting-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 3px;
+  }
+  .setting-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+
+  /* iOS-style switch */
+  .switch {
+    flex-shrink: 0;
+    width: 50px;
+    height: 30px;
+    border-radius: 16px;
+    border: none;
+    background: var(--border);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+    padding: 0;
+  }
+  .switch .knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.2s;
+  }
+  .switch.on {
+    background: var(--success);
+  }
+  .switch.on .knob {
+    transform: translateX(20px);
+  }
+
+  .vol-slider {
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+    outline: none;
+    margin-top: -4px;
+  }
+  .vol-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: none;
+  }
+  .vol-slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: none;
+  }
+
+  .test-sound-btn {
+    margin-top: 10px;
+    background: var(--accent2);
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .test-sound-btn:hover { opacity: 0.88; }
+
+  /* Progress */
+  .progress-bar-track {
+    width: 100%;
+    max-width: 640px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-label {
+    width: 100%;
+    max-width: 640px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  /* Card */
+  .card {
+    width: 100%;
+    max-width: 640px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    margin-bottom: 16px;
+  }
+
+  .question-type {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .question-text {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #fff;
+    margin-bottom: 24px;
+  }
+
+  /* Choices */
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .choice-btn {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+    line-height: 1.4;
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--accent2);
+    background: #1e1e2e;
+  }
+
+  .choice-btn.correct {
+    border-color: var(--success);
+    background: rgba(78,203,127,0.1);
+    color: var(--success);
+  }
+
+  .choice-btn.wrong {
+    border-color: var(--danger);
+    background: rgba(224,85,85,0.1);
+    color: var(--danger);
+  }
+
+  .choice-btn.revealed {
+    border-color: var(--border);
+    opacity: 0.5;
+  }
+
+  /* Input style questions */
+  .input-zone {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .answer-input {
+    flex: 1;
+    min-width: 0;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .answer-input:focus { border-color: var(--accent2); }
+  .answer-input.correct { border-color: var(--success); color: var(--success); }
+  .answer-input.wrong { border-color: var(--danger); color: var(--danger); }
+
+  .submit-btn {
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    padding: 13px 20px;
+    color: #0f0f13;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    white-space: nowrap;
+  }
+  .submit-btn:hover { opacity: 0.85; }
+  .submit-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: rgba(78,203,127,0.12); border: 1px solid rgba(78,203,127,0.3); color: var(--success); }
+  .feedback.wrong { background: rgba(224,85,85,0.1); border: 1px solid rgba(224,85,85,0.3); color: #f08080; }
+
+  /* Next */
+  .next-btn {
+    width: 100%;
+    max-width: 640px;
+    background: var(--accent);
+    border: none;
+    border-radius: 12px;
+    padding: 16px;
+    color: #0f0f13;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: none;
+    transition: opacity 0.15s;
+  }
+  .next-btn:hover { opacity: 0.85; }
+  .next-btn.show { display: block; }
+
+  /* Score screen */
+  #score-screen {
+    display: none;
+    width: 100%;
+    max-width: 640px;
+    text-align: center;
+  }
+
+  .score-ring {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 4px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    flex-direction: column;
+  }
+
+  .score-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .score-total {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .score-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+
+  .score-msg { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+
+  .review-list {
+    text-align: left;
+    margin-bottom: 28px;
+  }
+
+  .review-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+  .dot.ok { background: var(--success); }
+  .dot.ko { background: var(--danger); }
+  .dot.retry { background: var(--accent); }
+
+  .retry-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    background: rgba(240,192,64,0.12);
+    border: 1px solid rgba(240,192,64,0.3);
+    border-radius: 5px;
+    padding: 1px 6px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .review-event { font-weight: 600; color: var(--text); }
+  .review-answer { color: var(--muted); }
+
+  .restart-btn {
+    background: transparent;
+    border: 1.5px solid var(--accent);
+    border-radius: 12px;
+    padding: 14px 32px;
+    color: var(--accent);
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .restart-btn:hover { background: rgba(240,192,64,0.08); }
+
+  /* ---- Date picker wheels ---- */
+  .picker-hint {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .picker-wrap {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 4px;
+  }
+
+  .wheel {
+    flex: 1;
+    max-width: 180px;
+    height: 168px;
+    position: relative;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+  }
+
+  .wheel.hidden-wheel { display: none; }
+
+  /* highlight band in the center */
+  .wheel::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 6px;
+    right: 6px;
+    height: 42px;
+    transform: translateY(-50%);
+    border-top: 1.5px solid var(--accent2);
+    border-bottom: 1.5px solid var(--accent2);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .wheel-scroll {
+    position: absolute;
+    inset: 0;
+    overflow-y: scroll;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .wheel-scroll::-webkit-scrollbar { display: none; }
+
+  .wheel-item {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    scroll-snap-align: center;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: color 0.1s, transform 0.1s;
+  }
+  .wheel-item.active-item {
+    color: #fff;
+    font-size: 18px;
+  }
+
+  /* spacer so first/last items can reach center */
+  .wheel-spacer { height: 63px; flex-shrink: 0; }
+
+  .wheel-label {
+    text-align: center;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .wheel-labels {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 18px;
+  }
+  .wheel-labels > div {
+    flex: 1;
+    max-width: 180px;
+  }
+  .wheel-labels > div.hidden-wheel { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <button class="gear-btn" id="gear-btn" onclick="openSettings()" aria-label="Paramètres">⚙️</button>
+  <div class="eyebrow">DNB – Histoire</div>
+  <h1>Dates Clés du XXe Siècle</h1>
+  <div class="subtitle">20 dates · règle la date avec les roues</div>
+</header>
+
+<!-- ===== PAGE PARAMÈTRES ===== -->
+<div id="settings-screen">
+  <div class="settings-head">
+    <button class="back-btn" onclick="closeSettings()">← Retour</button>
+    <div class="settings-title">Paramètres du son</div>
+  </div>
+
+  <div class="settings-list">
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="setting-name">🔊 Effets sonores</div>
+        <div class="setting-desc">Sons de bonne / mauvaise réponse et de transition</div>
+      </div>
+      <button class="switch on" id="sw-sound" onclick="toggleSound()"><span class="knob"></span></button>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="setting-name">🎚️ Clic des roues</div>
+        <div class="setting-desc">Petit clic quand tu fais défiler les dates</div>
+      </div>
+      <button class="switch on" id="sw-wheel" onclick="toggleWheel()"><span class="knob"></span></button>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="setting-name">🎉 Son de victoire</div>
+        <div class="setting-desc">Fanfare à la fin si ton résultat est bon</div>
+      </div>
+      <button class="switch on" id="sw-victory" onclick="toggleVictory()"><span class="knob"></span></button>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="setting-name">🎵 Musique de fond</div>
+        <div class="setting-desc">Petite boucle rythmée pendant le quiz</div>
+      </div>
+      <button class="switch" id="sw-music" onclick="toggleMusic()"><span class="knob"></span></button>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="setting-name">🔈 Volume général</div>
+        <div class="setting-desc">Règle le niveau de tous les sons</div>
+      </div>
+    </div>
+    <input type="range" id="vol-slider" class="vol-slider" min="0" max="100" value="100" oninput="setMasterVolume(this.value)" />
+
+    <button class="test-sound-btn" onclick="testAllSounds()">▶︎ Tester les sons</button>
+  </div>
+</div>
+
+<div class="progress-label">
+  <span id="q-counter">Question 1 / 20</span>
+  <span id="score-live">Score : 0</span>
+</div>
+<div class="progress-bar-track">
+  <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+</div>
+
+<div class="card" id="quiz-card">
+  <div class="question-type" id="q-type"></div>
+  <div class="question-text" id="q-text"></div>
+  <div id="q-body"></div>
+  <div class="feedback" id="feedback"></div>
+</div>
+
+<button class="next-btn" id="next-btn" onclick="nextQuestion()">Question suivante →</button>
+
+<div id="score-screen">
+  <div class="score-ring">
+    <div class="score-number" id="final-score">0</div>
+    <div class="score-total" id="final-total">/20</div>
+  </div>
+  <div class="score-title" id="result-title"></div>
+  <div class="score-msg" id="result-msg"></div>
+  <div class="review-list" id="review-list"></div>
+  <button class="restart-btn" onclick="restart()">↺ Recommencer</button>
+</div>
+
+<script>
+const MONTHS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+
+const ALL_EVENTS = [
+  { date: "28 juin 1914",       event: "Assassinat de l'archiduc François-Ferdinand à Sarajevo",    short: "Assassinat de François-Ferdinand", d:28, m:6, y:1914 },
+  { date: "1915 – 1916",        event: "Génocide arménien",                                          short: "Génocide arménien", period:true, y1:1915, y2:1916 },
+  { date: "1917",               event: "Révolution bolchévique en Russie",                            short: "Révolution bolchévique", d:null, m:null, y:1917 },
+  { date: "11 novembre 1918",   event: "Armistice de la Première Guerre mondiale",                   short: "Armistice 1918", d:11, m:11, y:1918 },
+  { date: "28 juin 1919",       event: "Signature du Traité de Versailles – fin officielle de la Première Guerre mondiale", short: "Traité de Versailles", d:28, m:6, y:1919 },
+  { date: "1922",               event: "Mussolini prend le pouvoir en Italie",                        short: "Mussolini au pouvoir", d:null, m:null, y:1922 },
+  { date: "1924",               event: "Mort de Lénine – début de l'ascension de Staline en URSS",    short: "Mort de Lénine", d:null, m:null, y:1924 },
+  { date: "1929",               event: "Crash boursier – Grande Dépression",                          short: "Crash boursier", d:null, m:null, y:1929 },
+  { date: "1933",               event: "Hitler devient chancelier d'Allemagne",                       short: "Hitler chancelier", d:null, m:null, y:1933 },
+  { date: "1935",               event: "Lois antisémites de Nuremberg en Allemagne nazie",            short: "Lois de Nuremberg", d:null, m:null, y:1935 },
+  { date: "1er septembre 1939", event: "Invasion de la Pologne – début de la Seconde Guerre mondiale", short: "Début de la 2GM", d:1, m:9, y:1939 },
+  { date: "18 juin 1940",       event: "Appel à la résistance du général de Gaulle",                  short: "Appel du 18 juin", d:18, m:6, y:1940 },
+  { date: "6 juin 1944",        event: "Débarquement allié en Normandie (D-Day)",                     short: "Débarquement de Normandie", d:6, m:6, y:1944 },
+  { date: "8 mai 1945",         event: "Capitulation allemande – fin de la Seconde Guerre mondiale en Europe", short: "Capitulation allemande", d:8, m:5, y:1945 },
+  { date: "2 septembre 1945",   event: "Capitulation du Japon – fin de la Seconde Guerre mondiale",   short: "Capitulation du Japon", d:2, m:9, y:1945 },
+  { date: "1947",               event: "Plan Marshall – début de la Guerre froide",                   short: "Plan Marshall", d:null, m:null, y:1947 },
+  { date: "1954 – 1962",        event: "Guerre d'Algérie",                                            short: "Guerre d'Algérie", period:true, y1:1954, y2:1962 },
+  { date: "1958",               event: "Adoption de la Constitution de la Ve République – de Gaulle président", short: "Constitution Ve République", d:null, m:null, y:1958 },
+  { date: "1989",               event: "Chute du mur de Berlin",                                      short: "Chute du mur de Berlin", d:null, m:null, y:1989 },
+  { date: "1991",               event: "Éclatement de l'URSS – fin de la Guerre froide",              short: "Éclatement de l'URSS", d:null, m:null, y:1991 },
+];
+
+// ---------- SON & VIBRATION ----------
+let soundOn = true;
+let wheelOn = true;
+let victoryOn = true;
+let masterVolume = 1.0;
+let audioCtx = null;
+let masterGain = null;
+let audioReady = false;
+
+function getCtx() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch(e) { audioCtx = null; }
+  }
+  return audioCtx;
+}
+
+// Master gain node that all sounds route through (for the volume slider).
+function dest() {
+  const ctx = getCtx();
+  if (!ctx) return null;
+  if (!masterGain) {
+    masterGain = ctx.createGain();
+    masterGain.gain.value = masterVolume;
+    masterGain.connect(ctx.destination);
+  }
+  return masterGain;
+}
+
+function setMasterVolume(v) {
+  masterVolume = Math.max(0, Math.min(1, v / 100));
+  const d = dest();
+  if (d) d.gain.value = masterVolume;
+}
+
+// Unlock audio on the very first user gesture (required by Chrome).
+function unlockAudio() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') {
+    ctx.resume().then(() => { audioReady = true; });
+  } else {
+    audioReady = true;
+  }
+  // play a silent blip so the context is definitely "running"
+  try {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    g.gain.value = 0.0001;
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 0.01);
+  } catch(e) {}
+}
+// Bind unlock to the first interaction anywhere on the page.
+['pointerdown','touchstart','keydown'].forEach(ev =>
+  window.addEventListener(ev, unlockAudio, { once: false })
+);
+
+// short tick for the wheels
+function playTick() {
+  if (!wheelOn) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') ctx.resume();
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+  osc.type = 'sine';            // onde douce (plus de son strident)
+  osc.frequency.value = 330;    // fréquence plus basse, moins agressive
+  filter.type = 'lowpass';      // coupe les aigus piquants
+  filter.frequency.value = 800;
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.09, t + 0.004);  // volume plus présent
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  osc.connect(filter); filter.connect(gain); gain.connect(dest());
+  osc.start(t);
+  osc.stop(t + 0.06);
+}
+
+// petit son de transition quand on passe à la question suivante
+function playNext() {
+  if (!soundOn) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') ctx.resume();
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  // petit glissando montant façon "swipe"
+  osc.frequency.setValueAtTime(440, t);
+  osc.frequency.exponentialRampToValueAtTime(660, t + 0.12);
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.14, t + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+  osc.connect(gain); gain.connect(dest());
+  osc.start(t);
+  osc.stop(t + 0.17);
+}
+
+// little rising victory melody
+function playVictory() {
+  if (!victoryOn) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') ctx.resume();
+
+  const playNote = (freq, start, dur, vol, type) => {
+    const t = ctx.currentTime + start;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || 'triangle';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain); gain.connect(dest());
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+  };
+
+  // Montée rapide : do - mi - sol - do aigu
+  const melody = [523.25, 659.25, 783.99, 1046.5];
+  melody.forEach((f, i) => playNote(f, i * 0.12, 0.18, 0.22, 'triangle'));
+
+  // Accord final tenu (do majeur) pour un effet "tada !"
+  const chordStart = melody.length * 0.12 + 0.05;
+  [523.25, 659.25, 783.99, 1046.5].forEach(f =>
+    playNote(f, chordStart, 0.7, 0.16, 'triangle')
+  );
+  // petite basse pour donner du corps
+  playNote(261.63, chordStart, 0.7, 0.18, 'sine');
+}
+
+// petit son joyeux pour une bonne réponse (court, deux notes montantes)
+function playCorrect() {
+  if (!soundOn) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') ctx.resume();
+  const notes = [659.25, 987.77]; // mi -> si aigu
+  notes.forEach((f, i) => {
+    const t = ctx.currentTime + i * 0.10;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = f;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.2, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    osc.connect(gain); gain.connect(dest());
+    osc.start(t);
+    osc.stop(t + 0.2);
+  });
+}
+
+// petit son d'erreur (deux notes descendantes, discret)
+function playWrong() {
+  if (!soundOn) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') ctx.resume();
+  const notes = [311.13, 233.08]; // mib -> sib grave
+  notes.forEach((f, i) => {
+    const t = ctx.currentTime + i * 0.13;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.value = f;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+    osc.connect(gain); gain.connect(dest());
+    osc.start(t);
+    osc.stop(t + 0.22);
+  });
+}
+
+// ---------- PAGE PARAMÈTRES ----------
+function openSettings() {
+  unlockAudio();
+  document.getElementById('settings-screen').classList.add('open');
+}
+function closeSettings() {
+  document.getElementById('settings-screen').classList.remove('open');
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('sw-sound').classList.toggle('on', soundOn);
+  if (soundOn) { unlockAudio(); setTimeout(playCorrect, 60); }
+}
+
+function toggleWheel() {
+  wheelOn = !wheelOn;
+  document.getElementById('sw-wheel').classList.toggle('on', wheelOn);
+  if (wheelOn) { unlockAudio(); setTimeout(playTick, 60); }
+}
+
+function toggleVictory() {
+  victoryOn = !victoryOn;
+  document.getElementById('sw-victory').classList.toggle('on', victoryOn);
+  if (victoryOn) { unlockAudio(); setTimeout(playVictory, 60); }
+}
+
+// joue un petit échantillon de chaque son pour tester
+function testAllSounds() {
+  unlockAudio();
+  const ctx = getCtx();
+  if (!ctx) return;
+  // enchaîne : clic → bonne réponse → transition
+  setTimeout(() => { if (wheelOn) playTick(); }, 0);
+  setTimeout(() => { if (soundOn) playCorrect(); }, 400);
+  setTimeout(() => { if (soundOn) playNext(); }, 1000);
+  setTimeout(() => { if (victoryOn) playVictory(); }, 1500);
+}
+
+// ---------- MUSIQUE DE FOND (avec rythme) ----------
+let musicOn = false;
+let musicTimer = null;
+let musicGain = null;
+let beatIndex = 0;
+
+// progression d'accords (Am - F - C - G) : une mesure chacun
+const MUSIC_CHORDS = [
+  { bass: 110.00, notes: [220.00, 261.63, 329.63] }, // Am : la do mi
+  { bass: 87.31,  notes: [174.61, 220.00, 261.63] }, // F  : fa la do
+  { bass: 130.81, notes: [261.63, 329.63, 392.00] }, // C  : do mi sol
+  { bass: 98.00,  notes: [196.00, 246.94, 293.66] }, // G  : sol si ré
+];
+
+const STEP_MS = 250; // croche ≈ 120 BPM → bien rythmé
+const STEPS_PER_BAR = 8;
+
+// note mélodique courte (arpège)
+function musicNote(freq, dur, vol, type) {
+  const ctx = getCtx();
+  if (!ctx || !musicGain) return;
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type || 'triangle';
+  osc.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(g); g.connect(musicGain);
+  osc.start(t);
+  osc.stop(t + dur + 0.05);
+}
+
+// pulsation de basse (un peu percussive)
+function musicBass(freq) {
+  const ctx = getCtx();
+  if (!ctx || !musicGain) return;
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'sine';
+  // petit pitch-drop façon "kick"
+  osc.frequency.setValueAtTime(freq * 1.5, t);
+  osc.frequency.exponentialRampToValueAtTime(freq, t + 0.08);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.6, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+  osc.connect(g); g.connect(musicGain);
+  osc.start(t);
+  osc.stop(t + 0.25);
+}
+
+// petit hi-hat doux (bruit filtré court)
+function musicHat(vol) {
+  const ctx = getCtx();
+  if (!ctx || !musicGain) return;
+  const t = ctx.currentTime;
+  const bufferSize = ctx.sampleRate * 0.05;
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1);
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 7000;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+  noise.connect(hp); hp.connect(g); g.connect(musicGain);
+  noise.start(t);
+  noise.stop(t + 0.05);
+}
+
+// nappe d'accord tenue (au début de chaque mesure)
+function musicPad(notes) {
+  const ctx = getCtx();
+  if (!ctx || !musicGain) return;
+  const t = ctx.currentTime;
+  const dur = STEP_MS / 1000 * STEPS_PER_BAR; // une mesure
+  notes.forEach(f => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = f / 2; // une octave en dessous = nappe douce
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.18, t + 0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g); g.connect(musicGain);
+    osc.start(t);
+    osc.stop(t + dur + 0.1);
+  });
+}
+
+function musicTick() {
+  const step = beatIndex % STEPS_PER_BAR;
+  const bar = Math.floor(beatIndex / STEPS_PER_BAR) % MUSIC_CHORDS.length;
+  const chord = MUSIC_CHORDS[bar];
+
+  // nappe au début de la mesure
+  if (step === 0) musicPad(chord.notes);
+
+  // basse sur les temps forts (1 et 3 → pas 0 et 4)
+  if (step === 0 || step === 4) musicBass(chord.bass);
+
+  // arpège qui monte sur les croches
+  const arp = [chord.notes[0], chord.notes[1], chord.notes[2], chord.notes[1]];
+  musicNote(arp[Math.floor(step / 2) % arp.length], 0.22, 0.16, 'triangle');
+
+  // hi-hat sur les contretemps pour le groove
+  musicHat(step % 2 === 1 ? 0.05 : 0.03);
+
+  beatIndex++;
+}
+
+function startMusic() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') ctx.resume();
+  if (!musicGain) {
+    musicGain = ctx.createGain();
+    musicGain.gain.value = 0.13; // volume de fond doux
+    musicGain.connect(dest());
+  }
+  beatIndex = 0;
+  musicTick();
+  musicTimer = setInterval(musicTick, STEP_MS);
+}
+
+function stopMusic() {
+  if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+}
+
+function toggleMusic() {
+  musicOn = !musicOn;
+  document.getElementById('sw-music').classList.toggle('on', musicOn);
+  if (musicOn) { unlockAudio(); startMusic(); }
+  else { stopMusic(); }
+}
+
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = false;
+let results = [];
+let mainTotal = 0;        // number of questions in the first pass (for scoring)
+let isRetry = false;      // are we in a rattrapage round?
+let wrongQueue = [];      // items answered wrong, to be re-asked
+let nextWrongQueue = [];  // items still wrong during the current retry round
+let retryRound = 0;       // which rattrapage round we're on
+
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function buildQuestions() {
+  let evts = shuffle(ALL_EVENTS);
+  questions = evts.map(item => {
+    return { item, type: 'picker', ask: item.event, answer: item.date };
+  });
+  mainTotal = questions.length;
+  isRetry = false;
+  wrongQueue = [];
+  retryRound = 0;
+}
+
+function render() {
+  const q = questions[current];
+  const total = questions.length;
+
+  if (isRetry) {
+    document.getElementById('q-counter').textContent = `Rattrapage – ${current+1} / ${total}`;
+  } else {
+    document.getElementById('q-counter').textContent = `Question ${current+1} / ${total}`;
+  }
+  document.getElementById('score-live').textContent = `Score : ${score}`;
+  document.getElementById('progress-fill').style.width = `${(current/total)*100}%`;
+
+  document.getElementById('q-type').textContent = isRetry ? '↻ À revoir – règle la date' : '→ Règle la date exacte';
+  document.getElementById('q-text').textContent = q.ask;
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.textContent = '';
+  document.getElementById('next-btn').classList.remove('show');
+  answered = false;
+
+  document.getElementById('q-body').innerHTML = renderPicker();
+  initPicker();
+}
+
+// ---------- DATE PICKER ----------
+const YEARS = [];
+for (let y = 1910; y <= 1995; y++) YEARS.push(y);
+const DAYS = [];
+for (let d = 1; d <= 31; d++) DAYS.push(d);
+
+function renderPicker() {
+  const it = questions[current].item;
+
+  // ----- PERIOD: two year wheels (start + end) -----
+  if (it.period) {
+    const startWheel = `
+      <div class="wheel" id="wheel-y1">
+        <div class="wheel-scroll" id="scroll-y1">
+          <div class="wheel-spacer"></div>
+          ${YEARS.map(y => `<div class="wheel-item" data-val="${y}">${y}</div>`).join('')}
+          <div class="wheel-spacer"></div>
+        </div>
+      </div>`;
+    const endWheel = `
+      <div class="wheel" id="wheel-y2">
+        <div class="wheel-scroll" id="scroll-y2">
+          <div class="wheel-spacer"></div>
+          ${YEARS.map(y => `<div class="wheel-item" data-val="${y}">${y}</div>`).join('')}
+          <div class="wheel-spacer"></div>
+        </div>
+      </div>`;
+    return `
+      <div class="picker-hint">Cet événement est une période : règle l'année de début et l'année de fin.</div>
+      <div class="picker-wrap">
+        ${startWheel}
+        ${endWheel}
+      </div>
+      <div class="wheel-labels">
+        <div><div class="wheel-label">Début</div></div>
+        <div><div class="wheel-label">Fin</div></div>
+      </div>
+      <button class="submit-btn" id="submit-btn" style="width:100%;margin-top:8px" onclick="checkPicker()">Valider la date</button>
+    `;
+  }
+
+  // ----- SINGLE DATE -----
+  const showDay = it.d !== null;
+  const showMonth = it.m !== null;
+
+  const dayWheel = showDay ? `
+    <div class="wheel" id="wheel-day">
+      <div class="wheel-scroll" id="scroll-day">
+        <div class="wheel-spacer"></div>
+        ${DAYS.map(d => `<div class="wheel-item" data-val="${d}">${d}</div>`).join('')}
+        <div class="wheel-spacer"></div>
+      </div>
+    </div>` : '';
+  const monthWheel = showMonth ? `
+    <div class="wheel" id="wheel-month">
+      <div class="wheel-scroll" id="scroll-month">
+        <div class="wheel-spacer"></div>
+        ${MONTHS.map((mo,i) => `<div class="wheel-item" data-val="${i+1}">${mo}</div>`).join('')}
+        <div class="wheel-spacer"></div>
+      </div>
+    </div>` : '';
+  const yearWheel = `
+    <div class="wheel" id="wheel-year">
+      <div class="wheel-scroll" id="scroll-year">
+        <div class="wheel-spacer"></div>
+        ${YEARS.map(y => `<div class="wheel-item" data-val="${y}">${y}</div>`).join('')}
+        <div class="wheel-spacer"></div>
+      </div>
+    </div>`;
+
+  return `
+    <div class="picker-hint">${showDay ? "Règle le jour, le mois et l'année." : "Cet événement n'est repéré que par son année."}</div>
+    <div class="picker-wrap">
+      ${dayWheel}
+      ${monthWheel}
+      ${yearWheel}
+    </div>
+    <div class="wheel-labels">
+      ${showDay ? '<div><div class="wheel-label">Jour</div></div>' : ''}
+      ${showMonth ? '<div><div class="wheel-label">Mois</div></div>' : ''}
+      <div><div class="wheel-label">Année</div></div>
+    </div>
+    <button class="submit-btn" id="submit-btn" style="width:100%;margin-top:8px" onclick="checkPicker()">Valider la date</button>
+  `;
+}
+
+function setupWheel(scrollId, defaultIndex) {
+  const scroll = document.getElementById(scrollId);
+  if (!scroll) return;
+  const itemH = 42;
+  // set initial scroll to a middle-ish default
+  scroll.scrollTop = defaultIndex * itemH;
+  scroll._lastIdx = defaultIndex;
+  updateActive(scroll);
+  let t;
+  scroll.addEventListener('scroll', () => {
+    updateActive(scroll);
+    clearTimeout(t);
+    t = setTimeout(() => {
+      const idx = Math.round(scroll.scrollTop / itemH);
+      scroll.scrollTo({ top: idx * itemH, behavior: 'smooth' });
+    }, 80);
+  });
+}
+
+function updateActive(scroll) {
+  const itemH = 42;
+  const idx = Math.round(scroll.scrollTop / itemH);
+  const items = scroll.querySelectorAll('.wheel-item');
+  items.forEach((it, i) => it.classList.toggle('active-item', i === idx));
+  // tick sonore à chaque fois que le nombre centré change
+  if (scroll._lastIdx !== idx) {
+    scroll._lastIdx = idx;
+    playTick();
+  }
+}
+
+function getWheelValue(scrollId) {
+  const scroll = document.getElementById(scrollId);
+  if (!scroll) return null;
+  const itemH = 42;
+  const idx = Math.round(scroll.scrollTop / itemH);
+  const items = scroll.querySelectorAll('.wheel-item');
+  const el = items[idx];
+  return el ? parseInt(el.dataset.val) : null;
+}
+
+function initPicker() {
+  // default landing positions (roughly mid-range so user always scrolls)
+  setupWheel('scroll-day', 14);    // day 15
+  setupWheel('scroll-month', 5);   // juin
+  setupWheel('scroll-year', 35);   // 1945
+  setupWheel('scroll-y1', 35);     // period start default
+  setupWheel('scroll-y2', 40);     // period end default
+}
+
+function checkPicker() {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const it = q.item;
+
+  let ok, chosen;
+
+  if (it.period) {
+    const selY1 = getWheelValue('scroll-y1');
+    const selY2 = getWheelValue('scroll-y2');
+    ok = (selY1 === it.y1) && (selY2 === it.y2);
+    chosen = `${selY1} – ${selY2}`;
+  } else {
+    const needDay = it.d !== null;
+    const needMonth = it.m !== null;
+
+    const selY = getWheelValue('scroll-year');
+    const selM = needMonth ? getWheelValue('scroll-month') : null;
+    const selD = needDay ? getWheelValue('scroll-day') : null;
+
+    // Grade only on the parts the event actually has.
+    ok = (selY === it.y);
+    if (needMonth) ok = ok && (selM === it.m);
+    if (needDay) ok = ok && (selD === it.d);
+
+    chosen = '';
+    if (selD !== null) chosen += selD + ' ';
+    if (selM !== null) chosen += MONTHS[selM-1] + ' ';
+    chosen += selY;
+  }
+
+  document.getElementById('submit-btn').disabled = true;
+  document.getElementById('submit-btn').style.opacity = '0.4';
+
+  // son à chaque réponse
+  if (ok) { playCorrect(); }
+  else { playWrong(); }
+
+  showFeedbackPicker(ok, q, chosen);
+
+  if (!isRetry) {
+    // First pass: count toward score, and log for the recap.
+    results.push({ item: q.item, correct: ok, firstTry: ok });
+    if (ok) score++;
+    if (!ok) wrongQueue.push(q.item);
+  } else {
+    // Rattrapage: don't change the score. If still wrong, re-queue it.
+    // Update the recap entry to reflect eventual success.
+    if (ok) {
+      const r = results.find(r => r.item === q.item);
+      if (r) r.correct = true;
+    } else {
+      nextWrongQueue.push(q.item);
+    }
+  }
+
+  document.getElementById('score-live').textContent = `Score : ${score}`;
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function showFeedbackPicker(ok, q, chosen) {
+  const fb = document.getElementById('feedback');
+  fb.classList.add('show', ok ? 'correct' : 'wrong');
+  if (ok) {
+    fb.textContent = `✓ Correct ! ${q.item.date} – ${q.item.event}`;
+  } else {
+    fb.textContent = `✗ Tu as réglé « ${chosen} ». Bonne réponse : ${q.answer} — ${q.item.event}`;
+  }
+}
+
+function startRetryRound(items) {
+  isRetry = true;
+  retryRound++;
+  nextWrongQueue = [];
+  questions = shuffle(items).map(item => {
+    return { item, type: 'picker', ask: item.event, answer: item.date };
+  });
+  current = 0;
+  playNext();
+  render();
+}
+
+function nextQuestion() {
+  current++;
+  if (current < questions.length) {
+    playNext();
+    render();
+    return;
+  }
+
+  // End of a pass.
+  if (!isRetry) {
+    // First pass done. If there are wrong answers, start the rattrapage.
+    if (wrongQueue.length > 0) {
+      startRetryRound(wrongQueue);
+    } else {
+      showScore();
+    }
+  } else {
+    // A rattrapage round just ended.
+    if (nextWrongQueue.length > 0) {
+      // Still some wrong → another round with just those.
+      startRetryRound(nextWrongQueue);
+    } else {
+      showScore();
+    }
+  }
+}
+
+function showScore() {
+  document.getElementById('quiz-card').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('score-screen').style.display = 'block';
+  document.querySelector('.progress-bar-track').style.display = 'none';
+  document.querySelector('.progress-label').style.display = 'none';
+
+  const total = mainTotal;
+  document.getElementById('final-score').textContent = score;
+  document.getElementById('final-total').textContent = `/${total}`;
+  document.getElementById('progress-fill').style.width = '100%';
+
+  let title, msg;
+  const pct = score / total;
+  const retried = total - score;
+  if (pct >= 0.9) { title = "Excellent ! 🏆"; msg = "Tu maîtrises parfaitement ces dates clés."; }
+  else if (pct >= 0.7) { title = "Très bien !"; msg = "Quelques dates à consolider, mais c'est solide."; }
+  else if (pct >= 0.5) { title = "Pas mal !"; msg = "Continue à réviser, tu y es presque."; }
+  else { title = "À retravailler"; msg = "Reprends la fiche chronologique et retente le quiz."; }
+  if (retried > 0) {
+    msg += ` Tu as repassé ${retried} date${retried > 1 ? 's' : ''} en rattrapage jusqu'à les réussir.`;
+  }
+
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-msg').textContent = msg;
+
+  // son de victoire si bon résultat (≥ 70 %)
+  if (pct >= 0.7) {
+    playVictory();
+  }
+
+  const list = document.getElementById('review-list');
+  list.innerHTML = '';
+  results.forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'review-item';
+    // green = right first try, amber = needed rattrapage but mastered
+    const dotClass = r.firstTry ? 'ok' : 'retry';
+    const tag = r.firstTry ? '' : ' <span class="retry-tag">rattrapage</span>';
+    div.innerHTML = `
+      <div class="dot ${dotClass}"></div>
+      <div>
+        <div class="review-event">${r.item.date}${tag}</div>
+        <div class="review-answer">${r.item.event}</div>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+function restart() {
+  current = 0; score = 0; results = [];
+  isRetry = false; wrongQueue = []; nextWrongQueue = []; retryRound = 0;
+  document.getElementById('quiz-card').style.display = 'block';
+  document.getElementById('next-btn').style.display = '';
+  document.getElementById('score-screen').style.display = 'none';
+  document.querySelector('.progress-bar-track').style.display = 'block';
+  document.querySelector('.progress-label').style.display = 'flex';
+  buildQuestions();
+  render();
+}
+
+buildQuestions();
+render();
+</script>
+</body>
+</html>
